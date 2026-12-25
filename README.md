@@ -12,7 +12,7 @@ QuotePilotAI is a sophisticated multi-agent system built with LangGraph and LLMs
 - **Smart Clarification**: Asks targeted follow-up questions when critical information is missing
 - **Dynamic Quote Generation**: Creates professional quotes with configurable pricing and discount logic
 - **Human-in-the-Loop Approval**: Routes high-value or complex quotes for human review
-- **Multi-Cloud Support**: Built with Alibaba Cloud integration (DashScope, Object Storage Service)
+- **Multi-Cloud Support**: Built with Anthropic Claude for LLM inference and Alibaba Cloud OSS for object storage
 - **State Management**: Robust workflow state tracking and logging throughout the process
 - **API-Ready**: FastAPI endpoints for webhook integration with email systems and CRM platforms
 
@@ -49,7 +49,7 @@ Quote Delivery & CRM Update
 - **LangChain**: LLM integration and prompt management
 - **FastAPI**: REST API framework
 - **Pydantic**: Data validation and serialization
-- **Alibaba DashScope**: LLM inference (Qwen models)
+- **Anthropic Claude**: LLM inference (`langchain-anthropic` and `anthropic` SDK)
 - **Alibaba OSS**: Cloud object storage
 
 ## Project Structure
@@ -75,8 +75,8 @@ QuotePilotAI/
 ### Prerequisites
 
 - Python 3.8 or higher
-- Alibaba Cloud account (for DashScope and OSS)
-- OpenAI API key (optional, for LangChain integration)
+- Anthropic API key (`ANTHROPIC_API_KEY`) for Claude LLM inference
+- Alibaba Cloud account (optional, for OSS object storage)
 
 ### Installation
 
@@ -104,8 +104,8 @@ QuotePilotAI/
    ```
 
    **Required environment variables:**
-   - `OPENAI_API_KEY`: Your OpenAI API key
-   - `DASHSCOPE_API_KEY`: Your Alibaba DashScope API key
+   - `ANTHROPIC_API_KEY`: Your Anthropic Claude API key
+   - `ANTHROPIC_MODEL`: Optional, Claude model name (defaults to `claude-sonnet-4-20250514`)
    - `ALIBABA_CLOUD_ACCESS_KEY_ID`: Your Alibaba Cloud access key ID
    - `ALIBABA_CLOUD_ACCESS_KEY_SECRET`: Your Alibaba Cloud access key secret
    - `ALIBABA_CLOUD_REGION`: Alibaba Cloud region (e.g., `cn-beijing`)
@@ -157,13 +157,13 @@ The system maintains a comprehensive state object throughout execution:
 }
 ```
 
-## Alibaba Cloud Integration
+## LLM & Cloud Integration
 
-QuotePilotAI has explicit integration with Alibaba Cloud services:
+QuotePilotAI uses Anthropic Claude for LLM inference and Alibaba Cloud OSS for document storage:
 
-### DashScope (LLM)
-- Uses the Qwen-turbo model for text generation
-- Configurable via `config.yaml`
+### Anthropic Claude (LLM)
+- Uses Claude (`claude-sonnet-4-20250514` by default) via `ANTHROPIC_API_KEY`
+- Configurable via `config.yaml` and `ANTHROPIC_MODEL`
 - Handles all natural language processing tasks
 
 ### Object Storage Service (OSS)
@@ -173,8 +173,10 @@ QuotePilotAI has explicit integration with Alibaba Cloud services:
 
 **Configuration in config.yaml:**
 ```yaml
-model: qwen-turbo
-endpoint: https://dashscope.aliyuncs.com/api/v1/services/aigc/text-generation/generation
+provider: anthropic
+model: claude-sonnet-4-20250514
+endpoint: https://api.anthropic.com/v1/messages
+api_key_env: ANTHROPIC_API_KEY
 parameters:
   max_tokens: 1024
   temperature: 0.7

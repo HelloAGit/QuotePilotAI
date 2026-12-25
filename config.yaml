@@ -1,6 +1,7 @@
-model: qwen-turbo
-endpoint: https://dashscope.aliyuncs.com/api/v1/services/aigc/text-generation/generation
-api_key_env: sk-ws-H.LMDXYP.****KiVWIHd0qJKwXYI
+provider: anthropic
+model: claude-sonnet-4-20250514
+endpoint: https://api.anthropic.com/v1/messages
+api_key_env: ANTHROPIC_API_KEY
 parameters:
   max_tokens: 1024
   temperature: 0.7

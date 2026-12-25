@@ -1,18 +1,19 @@
 # app/alibaba_cloud_integration.py
-# Explicit Alibaba Cloud integration for Qwen Cloud proof
+# Cloud integration with Anthropic Claude for LLM inference and Alibaba OSS for storage
 
 import os
-from dashscope import Generation
+from anthropic import Anthropic
 import oss2
 
 ACCESS_KEY_ID = os.getenv("ALIBABA_CLOUD_ACCESS_KEY_ID")
 ACCESS_KEY_SECRET = os.getenv("ALIBABA_CLOUD_ACCESS_KEY_SECRET")
 REGION = os.getenv("ALIBABA_CLOUD_REGION", "cn-beijing")
 BUCKET = os.getenv("ALIBABA_OSS_BUCKET")
-DASHSCOPE_API_KEY = os.getenv("DASHSCOPE_API_KEY")
+ANTHROPIC_API_KEY = os.getenv("ANTHROPIC_API_KEY")
+ANTHROPIC_MODEL = os.getenv("ANTHROPIC_MODEL", "claude-sonnet-4-20250514")
 
-# Configure DashScope (Qwen models)
-Generation.api_key = DASHSCOPE_API_KEY
+# Configure Anthropic Claude client
+anthropic_client = Anthropic(api_key=ANTHROPIC_API_KEY)
 
 # Configure OSS client
 auth = oss2.Auth(ACCESS_KEY_ID, ACCESS_KEY_SECRET)
@@ -20,14 +21,14 @@ endpoint = f"https://{REGION}.aliyuncs.com"
 bucket_client = oss2.Bucket(auth, endpoint, BUCKET)
 
 
-def test_dashscope() -> str:
-    """Call DashScope Qwen model to prove backend uses Alibaba AI service."""
-    resp = Generation.call(
-        model="qwen-turbo",
-        prompt="Say: Backend is running on Alibaba Cloud via DashScope."
+def test_anthropic() -> str:
+    """Call Anthropic Claude model to verify LLM provider integration."""
+    resp = anthropic_client.messages.create(
+        model=ANTHROPIC_MODEL,
+        max_tokens=256,
+        messages=[{"role": "user", "content": "Say: Backend is running with Anthropic Claude."}],
     )
-    # Response structure may vary slightly; adjust if needed
-    return resp.get("output", {}).get("text", "No text output")
+    return resp.content[0].text if resp.content else "No text output"
 
 
 def test_oss() -> str:
@@ -38,9 +39,9 @@ def test_oss() -> str:
 
 
 def run_all_tests() -> dict:
-    """Run both DashScope and OSS tests and return a combined result."""
+    """Run both Anthropic Claude and OSS tests and return a combined result."""
     return {
-        "dashscope_output": test_dashscope(),
+        "anthropic_output": test_anthropic(),
         "oss_status": test_oss(),
         "region_used": REGION,
         "bucket_used": BUCKET,

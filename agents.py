@@ -1,14 +1,14 @@
 import os
-from langchain_openai import ChatOpenAI
+from typing import Dict, Any
+from langchain_anthropic import ChatAnthropic
 from langchain_core.prompts import ChatPromptTemplate
 from schema import AgentState, InquiryAnalysis
 
-# Swapping the backend to Qwen Cloud via its OpenAI-compatible endpoint
-llm = ChatOpenAI(
-    model="qwen3.7-plus",
-    api_key=os.getenv("DASHSCOPE_API_KEY"),
-    base_url="https://dashscope-intl.aliyuncs.com/compatible-mode/v1",
-    temperature=0
+# Using Anthropic Claude as the LLM provider
+llm = ChatAnthropic(
+    model=os.getenv("ANTHROPIC_MODEL", "claude-sonnet-4-20250514"),
+    api_key=os.getenv("ANTHROPIC_API_KEY"),
+    temperature=0,
 )
 
 def inquiry_understanding_agent(state: AgentState) -> Dict[str, Any]:

@@ -2,7 +2,9 @@ import os
 from dotenv import load_dotenv
 load_dotenv()
 
-from graph import app
+from fastapi import FastAPI
+from anthropic import Anthropic
+from graph import app as graph_app
 
 def run_pipeline_demo(input_text: str, label: str):
     print(f"\n--- Running Demo Case: {label} ---")
@@ -22,7 +24,7 @@ def run_pipeline_demo(input_text: str, label: str):
         "logs": []
     }
     
-    output = app.invoke(initial_state)
+    output = graph_app.invoke(initial_state)
     
     # Print execution history logs nicely
     print("Execution System Logs:")
@@ -63,13 +65,14 @@ if __name__ == "__main__":
     main()
 app = FastAPI()
 
-Generation.api_key = os.getenv("sk-ws-H.LMDXYP.****KiVWIHd0qJKwXYI")
+anthropic_client = Anthropic(api_key=os.getenv("ANTHROPIC_API_KEY"))
 
 @app.get("/test")
-def test_dashscope():
-    res = Generation.call(
-        model="qwen-turbo",
-        prompt="Say hello from DashScope API deployment."
+def test_anthropic():
+    res = anthropic_client.messages.create(
+        model=os.getenv("ANTHROPIC_MODEL", "claude-sonnet-4-20250514"),
+        max_tokens=256,
+        messages=[{"role": "user", "content": "Say hello from Anthropic Claude API deployment."}],
     )
-    return {"dashscope_output": res["output"]["text"]}
+    return {"anthropic_output": res.content[0].text}
 
